@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b2d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Расписание">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Моё расписание</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f33;--panel2:#1b2a42;--text:#f3f6fc;--muted:#a7b5ca;--accent:#55d69a;--line:#293952}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172b43 0,#0b1220 52%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:620px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 14px}.brand{font-size:13px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.title{font-size:27px;font-weight:800;margin-top:3px}.pill{background:#183d35;color:#8cf0bd;border:1px solid #286b53;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:700}
+.hero{background:linear-gradient(135deg,#1a3850,#15283c);border:1px solid #2d4960;border-radius:22px;padding:18px;margin:8px 0 18px}.date{color:#b5c5d9;font-size:13px}.hero h2{font-size:29px;margin:5px 0 10px}.next{font-size:13px;color:#a9f0ce}.next strong{display:block;color:white;font-size:17px;margin-top:4px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:18px}.day{border:1px solid var(--line);background:#142137;color:#b9c6d8;border-radius:13px;padding:12px 3px;font-weight:700}.day.active{background:var(--accent);color:#082018;border-color:var(--accent)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px}.sectionhead h3{margin:0;font-size:18px}.count{color:var(--muted);font-size:12px}
+.lesson{background:rgba(19,31,51,.94);border:1px solid var(--line);border-radius:17px;padding:14px;margin:9px 0;display:grid;grid-template-columns:42px 1fr;gap:12px}.num{width:38px;height:38px;border-radius:12px;background:#263851;display:grid;place-items:center;font-weight:800;color:#9ce8c4}.time{font-size:12px;color:var(--muted);margin-bottom:5px}.subject{font-weight:750;font-size:16px;line-height:1.3}.meta{font-size:12px;color:#b0bfd2;margin-top:7px;line-height:1.45}.note{font-size:12px;color:#f5d58b;margin-top:6px;line-height:1.4}.empty{padding:20px;border:1px dashed #42536a;border-radius:15px;color:var(--muted);text-align:center}
+.actions{display:flex;gap:9px;margin:18px 0}.action{flex:1;border:1px solid var(--line);background:#17263b;color:white;padding:13px;border-radius:13px;font-weight:700}.foot{text-align:center;color:#8292a8;font-size:11px;line-height:1.5;margin:18px 0}
+dialog{width:min(92vw,480px);border:1px solid #40516a;border-radius:20px;background:#142137;color:white;padding:20px}dialog::backdrop{background:#0009}label{display:block;font-size:12px;color:#b7c5d8;margin:12px 0 5px}input,textarea{width:100%;border:1px solid #40516a;border-radius:10px;background:#0c1728;color:white;padding:11px;font:inherit}textarea{min-height:65px}.dlgbuttons{display:flex;gap:8px;margin-top:16px}.dlgbuttons button{flex:1}
+@media(min-width:600px){body{padding-top:24px}.title{font-size:32px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">РПТК · I семестр</div><div class="title">Моё расписание</div></div><div class="pill">2026—2027</div></header>
+<section class="hero"><div class="date" id="todayDate"></div><h2 id="todayName">Сегодня</h2><div class="next" id="nextInfo">Загружаю расписание…</div></section>
+<nav class="days" id="days"></nav>
+<div class="sectionhead"><h3 id="dayHeading">Занятия</h3><div class="count" id="lessonCount"></div></div>
+<section id="lessons"></section>
+<div class="actions"><button class="action" id="editBtn">✎ Изменить расписание</button><button class="action" id="resetBtn">↺ Сбросить</button></div>
+<div class="foot">Данные сохранены на этом устройстве. Числитель и знаменатель указаны по исходному расписанию. Проверь изменения у преподавателя.</div>
+</main>
+<dialog id="editor"><form method="dialog" id="editForm"><h3>Изменить пару</h3><input type="hidden" id="editDay"><input type="hidden" id="editIndex">
+<label>Предмет</label><input id="fSubject" required>
+<label>Время</label><input id="fTime">
+<label>Преподаватель</label><input id="fTeacher">
+<label>Кабинет</label><input id="fRoom">
+<label>Примечание (подгруппа, числитель/знаменатель)</label><textarea id="fNote"></textarea>
+<div class="dlgbuttons"><button class="action" value="cancel">Отмена</button><button class="action" id="saveBtn" value="default">Сохранить</button></div></form></dialog>
+<script>
+const original = {"Понедельник": [{"n": 1, "time": "08:00–09:35", "subject": "Физика", "teacher": "Опанова А.Б.", "room": "607"}, {"n": 2, "time": "09:45–11:20", "subject": "Алғашқы әскери және технологиялық дайындық / Химия", "teacher": "Барнакаев С.К. / Дәуіт А.М.", "room": "401 / 104", "note": "Числитель — алғашқы әскери және технологиялық дайындық; знаменатель — химия"}, {"n": 3, "time": "11:40–13:15", "subject": "Химия", "teacher": "Дәуіт А.М.", "room": "104"}, {"n": 4, "time": "13:35–15:10", "subject": "Математика", "teacher": "Жунисова А.А.", "room": "104"}], "Вторник": [{"n": 3, "time": "11:40–13:15", "subject": "Алғашқы әскери және технологиялық дайындық", "teacher": "Барнакаев С.К.", "room": "401"}, {"n": 4, "time": "13:35–15:10", "subject": "Орыс тілі және әдебиеті / Шетел тілі", "teacher": "Абакумова Ю.А. / Курдина С.А.", "room": "305 / 404", "note": "1-я подгруппа — русский язык и литература; 2-я подгруппа — иностранный язык"}, {"n": 5, "time": "15:20–16:55", "subject": "Дене тәрбиесі", "teacher": "Нургалиева Г.К.", "room": "спортзал"}], "Среда": [{"n": 1, "time": "08:00–09:35", "subject": "Орыс тілі және әдебиеті / Шетел тілі", "teacher": "Абакумова Ю.А. / Абрамова А.В.", "room": "305 / 212", "note": "2-я подгруппа — русский язык и литература; 1-я подгруппа — иностранный язык"}, {"n": 2, "time": "09:45–11:20", "subject": "Биология", "teacher": "Байтұрсынова А.Ж.", "room": "213"}, {"n": 3, "time": "11:40–13:15", "subject": "Қазақ тілі", "teacher": "Жунисова А.Б.", "room": "303"}, {"n": 4, "time": "13:35–15:10", "subject": "Математика", "teacher": "Жунисова А.А.", "room": "104", "note": "Числитель"}, {"n": 5, "time": "15:20–16:55", "subject": "Дене тәрбиесі", "teacher": "Нургалиева Г.К.", "room": "спортзал", "note": "Числитель"}], "Четверг": [{"n": 3, "time": "11:40–13:15", "subject": "Қазақ әдебиеті", "teacher": "Жунисова А.Б.", "room": "303"}, {"n": 4, "time": "13:35–15:10", "subject": "Физика / Қазақ әдебиеті", "teacher": "Опанова А.Б. / Жунисова А.Б.", "room": "303 / 303", "note": "Числитель — физика; знаменатель — казахская литература"}, {"n": 5, "time": "15:20–16:55", "subject": "Графика және жобалау", "teacher": "Кушманова П.Д.", "room": "413"}], "Пятница": [{"n": 1, "time": "08:00–09:35", "subject": "География", "teacher": "Абусва Р.Ж.", "room": "213"}, {"n": 2, "time": "09:45–11:20", "subject": "Информатика", "teacher": "Кушманова П.Д.", "room": "413"}, {"n": 3, "time": "11:40–13:15", "subject": "Қазақстан тарихы", "teacher": "Суюбаев Ж.Т.", "room": "104"}, {"n": 4, "time": "13:35–15:10", "subject": "Дүниежүзі тарихы", "teacher": "Суюбаев Ж.Т.", "room": "104"}]};
+let data = JSON.parse(localStorage.getItem('mySchedule') || 'null') || structuredClone(original);
+const days = ['Понедельник','Вторник','Среда','Четверг','Пятница'];
+const short = ['Пн','Вт','Ср','Чт','Пт'];
+const times = {'1':['08:00','09:35'],'2':['09:45','11:20'],'3':['11:40','13:15'],'4':['13:35','15:10'],'5':['15:20','16:55']};
+let selected = days[(new Date().getDay()+6)%7]; if(!days.includes(selected)) selected='Понедельник';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('mySchedule',JSON.stringify(data));render()}
+function parseTime(s){const [h,m]=s.split(':').map(Number);return h*60+m}
+function render(){
+ const now=new Date(), wd=now.getDay(), today=days[(wd+6)%7];
+ $('todayDate').textContent=now.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ $('todayName').textContent=wd===0||wd===6?'Выходной':today;
+ const current=days.includes(today)?data[today]:[];
+ let next=null;
+ for(const l of current){const start=parseTime(l.time.split('–')[0]),end=parseTime(l.time.split('–')[1]),n=now.getHours()*60+now.getMinutes();if(n<end){next={l,ongoing:n>=start};break}}
+ $('nextInfo').innerHTML=next?`${next.ongoing?'СЕЙЧАС ИДЁТ':'СЛЕДУЮЩАЯ ПАРА'}<strong>${next.l.subject} · ${next.l.time}</strong>`:'На сегодня занятий больше нет';
+ $('days').innerHTML=days.map((d,i)=>`<button class="day ${d===selected?'active':''}" data-day="${d}">${short[i]}</button>`).join('');
+ document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=b.dataset.day;render()});
+ const list=data[selected]||[];
+ $('dayHeading').textContent=selected;
+ $('lessonCount').textContent=list.length+' пар';
+ $('lessons').innerHTML=list.length?list.map((l,i)=>`<article class="lesson"><div class="num">${l.n}</div><div><div class="time">${l.time}</div><div class="subject">${esc(l.subject)}</div><div class="meta">${l.teacher?'Преподаватель: '+esc(l.teacher):''}${l.room?' · Кабинет: '+esc(l.room):''}</div>${l.note?`<div class="note">${esc(l.note)}</div>`:''}<button class="action edit-one" data-i="${i}" style="margin-top:10px;padding:8px;font-size:12px">Редактировать пару</button></div></article>`).join(''):'<div class="empty">В этот день по расписанию занятий нет.</div>';
+ document.querySelectorAll('.edit-one').forEach(b=>b.onclick=()=>edit(selected,+b.dataset.i));
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function edit(day,i){const l=data[day][i];$('editDay').value=day;$('editIndex').value=i;$('fSubject').value=l.subject;$('fTime').value=l.time;$('fTeacher').value=l.teacher||'';$('fRoom').value=l.room||'';$('fNote').value=l.note||'';$('editor').showModal()}
+$('editBtn').onclick=()=>{if(!data[selected].length){alert('В этот день нет пар для редактирования.');return}edit(selected,0)};
+$('saveBtn').onclick=e=>{e.preventDefault();const d=$('editDay').value,i=+$('editIndex').value;data[d][i]={...data[d][i],subject:$('fSubject').value,time:$('fTime').value,teacher:$('fTeacher').value,room:$('fRoom').value,note:$('fNote').value};$('editor').close();save()};
+$('resetBtn').onclick=()=>{if(confirm('Вернуть исходное расписание? Все твои изменения будут сброшены.')){data=structuredClone(original);save()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
