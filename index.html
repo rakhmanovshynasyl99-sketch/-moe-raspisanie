@@ -21,6 +21,188 @@ main{max-width:620px;margin:auto}.top{display:flex;align-items:center;justify-co
 .actions{display:flex;gap:9px;margin:18px 0}.action{flex:1;border:1px solid var(--line);background:#17263b;color:white;padding:13px;border-radius:13px;font-weight:700}.foot{text-align:center;color:#8292a8;font-size:11px;line-height:1.5;margin:18px 0}
 dialog{width:min(92vw,480px);border:1px solid #40516a;border-radius:20px;background:#142137;color:white;padding:20px}dialog::backdrop{background:#0009}label{display:block;font-size:12px;color:#b7c5d8;margin:12px 0 5px}input,textarea{width:100%;border:1px solid #40516a;border-radius:10px;background:#0c1728;color:white;padding:11px;font:inherit}textarea{min-height:65px}.dlgbuttons{display:flex;gap:8px;margin-top:16px}.dlgbuttons button{flex:1}
 @media(min-width:600px){body{padding-top:24px}.title{font-size:32px}}
+
+/* PURPLE NEON — NEW THEME */
+:root {
+  color-scheme: dark;
+  --bg: #08060f;
+  --panel: rgba(24, 15, 40, .88);
+  --panel2: #24143d;
+  --text: #f8f3ff;
+  --muted: #b5a5cb;
+  --accent: #b66bff;
+  --line: rgba(173, 105, 255, .28);
+}
+
+body {
+  background: #08060f;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -40%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 20%, #7025bd66, transparent 38%),
+    radial-gradient(ellipse at 80% 35%, #a020ff44, transparent 35%),
+    radial-gradient(ellipse at 50% 90%, #4615a866, transparent 40%);
+  animation: purpleFlow 14s ease-in-out infinite alternate;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .12;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0px,
+    transparent 45px,
+    #b66bff 46px,
+    transparent 47px
+  );
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+@keyframes purpleFlow {
+  0% { transform: translate(-3%, -2%) scale(1); }
+  50% { transform: translate(3%, 2%) scale(1.08); }
+  100% { transform: translate(-2%, 4%) scale(1.03); }
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.title {
+  background: linear-gradient(90deg, #fff, #d7a4ff, #a855f7);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.pill {
+  background: #54217d66;
+  color: #e4bdff;
+  border: 1px solid #b66bff66;
+  box-shadow: 0 0 18px #a855f733;
+}
+
+.hero {
+  background: linear-gradient(135deg, #39175c, #190e2c 70%, #100b1b);
+  border: 1px solid #a855f766;
+  box-shadow: 0 10px 40px #7b2ac633;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  right: -55px;
+  top: -65px;
+  border-radius: 50%;
+  background: #b66bff33;
+  filter: blur(25px);
+}
+
+.next {
+  color: #d6a5ff;
+}
+
+.days .day {
+  background: #171020;
+  border: 1px solid #70419a66;
+  color: #c9b8dc;
+  transition: .25s;
+}
+
+.days .day.active {
+  background: linear-gradient(135deg, #bd70ff, #792be0);
+  color: white;
+  border-color: #d4a1ff;
+  box-shadow: 0 0 20px #a855f766;
+}
+
+.lesson {
+  background: linear-gradient(145deg, #1b1229ed, #100c19ed);
+  border: 1px solid #8e50c944;
+  border-left: 3px solid #a855f7;
+  box-shadow: 0 8px 25px #0005;
+  transition: transform .2s, border-color .2s;
+}
+
+.lesson:active {
+  transform: scale(.985);
+}
+
+.num {
+  background: linear-gradient(135deg, #a855f7, #5922a0);
+  color: white;
+  box-shadow: 0 0 15px #a855f744;
+}
+
+.time {
+  color: #c99bff;
+}
+
+.subject {
+  color: #fff;
+}
+
+.meta {
+  color: #b8a5cc;
+}
+
+.note {
+  color: #e5c0ff;
+}
+
+.action {
+  background: linear-gradient(135deg, #29153d, #171020);
+  border: 1px solid #a855f766;
+  color: white;
+  transition: .2s;
+}
+
+.action:active {
+  background: #7134a8;
+  transform: scale(.97);
+}
+
+dialog {
+  background: #160d23;
+  border: 1px solid #a855f7;
+  box-shadow: 0 0 45px #8b35d455;
+}
+
+input, textarea {
+  background: #0c0813;
+  border-color: #70419a;
+}
+
+input:focus, textarea:focus {
+  outline: 1px solid #b66bff;
+  box-shadow: 0 0 12px #a855f744;
+}
+
+.foot {
+  color: #89779f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  * { transition: none !important; }
+}
 </style>
 </head>
 <body><main>
